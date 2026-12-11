@@ -51,22 +51,38 @@ export default function WatchPage() {
   }, []);
 
   useEffect(() => {
-    if (currentVideo) playerRef.current?.play().catch(() => {});
+    const player = playerRef.current;
+    if (!player) return;
+
+    const start = () => player.play().catch(() => {});
+    if (player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      start();
+      return;
+    }
+
+    player.addEventListener('loadeddata', start, { once: true });
+    return () => player.removeEventListener('loadeddata', start);
   }, [currentVideo]);
+
+  function restart() {
+    const player = playerRef.current;
+    if (!player) return;
+    player.currentTime = 0;
+    player.play().catch(() => {});
+  }
 
   function selectVideo(index) {
     if (index === currentIndex) {
-      playerRef.current.currentTime = 0;
-      playerRef.current.play().catch(() => {});
+      restart();
     } else {
       setCurrentIndex(index);
     }
   }
 
+  // Wraps back to the first video after the last one ends.
   function playNext() {
-    if (videos.length === 1) {
-      playerRef.current.currentTime = 0;
-      playerRef.current.play().catch(() => {});
+    if (videos.length <= 1) {
+      restart();
     } else {
       setCurrentIndex((index) => (index + 1) % videos.length);
     }
@@ -77,6 +93,7 @@ export default function WatchPage() {
       <section className="player-stage" aria-label="Now playing">
         {currentVideo ? (
           <video
+            key={currentVideo.id}
             ref={playerRef}
             src={videoUrl(currentVideo.filename)}
             aria-label={`Now playing: ${currentVideo.title}`}
