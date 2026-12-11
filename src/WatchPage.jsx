@@ -24,6 +24,7 @@ function Thumbnail({ video, active, onClick }) {
           if (Number.isFinite(preview.duration) && preview.duration > 0.1) preview.currentTime = 0.1;
         }}
       />
+      <span className="thumbnail-title">{video.title}</span>
     </button>
   );
 }
@@ -111,6 +112,10 @@ export default function WatchPage() {
       </section>
       {videos.length > 0 && (
         <section className="playlist" aria-label="Choose a video">
+          <div className="playlist-head">
+            <span>PLAYLIST</span>
+            <span>{String(currentIndex + 1).padStart(2, '0')} / {String(videos.length).padStart(2, '0')}</span>
+          </div>
           <div className="thumbnail-strip">
             {videos.map((video, index) => (
               <Thumbnail key={video.id} video={video} active={index === currentIndex} onClick={() => selectVideo(index)} />
